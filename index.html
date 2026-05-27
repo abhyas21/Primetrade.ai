@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todomaker</title>
+  <style>
+    :root {
+      --bg: #191919;
+      --panel: #202020;
+      --blue: #66b7ff;
+      --blue-soft: rgba(102, 183, 255, 0.18);
+      --text: #d8ecff;
+      --muted: #8ccaff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Comic Sans MS", "Segoe Print", "Bradley Hand ITC", cursive;
+    }
+
+    .mock-phone {
+      width: min(420px, calc(100vw - 24px));
+      height: min(720px, calc(100vh - 24px));
+      min-height: 620px;
+      position: relative;
+      border: 2px solid var(--blue);
+      background: var(--panel);
+      box-shadow: 0 0 0 1px rgba(102, 183, 255, 0.12), 0 24px 80px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+
+    .top-row {
+      height: 74px;
+      display: grid;
+      grid-template-columns: 70px 1fr 70px;
+      align-items: center;
+      padding: 12px 14px 0;
+    }
+
+    .flag {
+      width: 42px;
+      height: 32px;
+      position: relative;
+      justify-self: start;
+      border-left: 2px solid var(--blue);
+    }
+
+    .flag::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 38px;
+      height: 28px;
+      border: 2px solid var(--blue);
+      border-left: 0;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 76%);
+    }
+
+    .brand {
+      text-align: center;
+      color: var(--blue);
+      font-size: 1.55rem;
+      line-height: 1;
+    }
+
+    .account {
+      width: 52px;
+      height: 52px;
+      justify-self: end;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--blue);
+      border-radius: 50%;
+      color: var(--blue);
+      font-size: 1.05rem;
+    }
+
+    .headline {
+      margin: 4px 28px 18px;
+      text-align: center;
+      color: var(--blue);
+      font-size: clamp(2.1rem, 8vw, 2.75rem);
+      line-height: 1.08;
+      font-weight: 400;
+    }
+
+    .switches {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      width: 72%;
+      margin: 0 auto 18px;
+    }
+
+    .switches button {
+      height: 34px;
+      border: 2px solid var(--blue);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--blue);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 18px;
+      padding: 0 26px;
+    }
+
+    .side-nav {
+      height: 365px;
+      position: relative;
+      border: 2px solid var(--blue);
+      border-radius: 54% 44% 48% 42% / 8% 18% 84% 92%;
+      background: rgba(102, 183, 255, 0.03);
+    }
+
+    .nav-item {
+      position: absolute;
+      left: 16px;
+      width: 38px;
+      height: 38px;
+      border: 2px solid var(--blue);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+      font-family: Arial, sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .nav-item:nth-child(1) { top: 18px; }
+    .nav-item:nth-child(2) { top: 72px; }
+    .nav-item:nth-child(3) { top: 126px; }
+    .nav-item:nth-child(4) { top: 182px; }
+
+    .nav-label {
+      position: absolute;
+      right: calc(100% + 18px);
+      width: 105px;
+      color: var(--blue);
+      text-align: right;
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .nav-item:nth-child(1) .nav-label { top: 6px; }
+    .nav-item:nth-child(2) .nav-label { top: 3px; }
+    .nav-item:nth-child(3) .nav-label { top: 2px; }
+    .nav-item:nth-child(4) .nav-label { top: 4px; }
+
+    .board {
+      min-width: 0;
+      padding-top: 46px;
+      position: relative;
+    }
+
+    .board-title {
+      position: absolute;
+      top: 0;
+      left: 4px;
+      display: flex;
+      gap: 28px;
+      color: var(--blue);
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      height: 245px;
+      color: var(--blue);
+    }
+
+    .column {
+      position: relative;
+      padding-top: 34px;
+      font-size: 1.4rem;
+    }
+
+    .column::before,
+    .column::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      width: 76%;
+      border-top: 2px solid var(--blue);
+    }
+
+    .column::before { top: 82px; }
+    .column::after { top: 122px; width: 52%; }
+
+    .score {
+      position: absolute;
+      right: 18px;
+      bottom: 68px;
+      width: 86px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--blue);
+      border-radius: 50%;
+      color: var(--blue);
+      font-size: 1.8rem;
+      transform: rotate(-10deg);
+    }
+
+    .add-task {
+      position: absolute;
+      left: 18px;
+      right: 28px;
+      bottom: 24px;
+      height: 48px;
+      display: grid;
+      grid-template-columns: 1fr 48px;
+      align-items: center;
+      border: 2px solid var(--blue);
+      border-radius: 999px;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .add-task input {
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      padding: 0 26px;
+      background: transparent;
+      color: var(--blue);
+      font: inherit;
+      font-size: 1.45rem;
+      outline: none;
+    }
+
+    .add-task input::placeholder {
+      color: var(--blue);
+      opacity: 0.9;
+    }
+
+    .add-task button {
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-left: 2px solid var(--blue);
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 2rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        overflow: hidden;
+      }
+
+      .mock-phone {
+        width: calc(100vw - 18px);
+        height: calc(100vh - 18px);
+      }
+
+      .content {
+        grid-template-columns: 82px 1fr;
+        padding: 0 18px;
+      }
+
+      .nav-label {
+        display: none;
+      }
+
+      .switches {
+        width: 76%;
+        gap: 16px;
+      }
+
+      .board-title {
+        font-size: 1.65rem;
+        gap: 18px;
+      }
+
+      .columns {
+        gap: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="mock-phone" aria-label="Todomaker front view">
+    <header class="top-row">
+      <div class="flag" aria-label="Menu"></div>
+      <div class="brand">Todomaker</div>
+      <div class="account" aria-label="Account">A</div>
+    </header>
+
+    <h1 class="headline">Plan your workings</h1>
+
+    <div class="switches" aria-label="View switcher">
+      <button type="button">Today</button>
+      <button type="button">Daily</button>
+    </div>
+
+    <section class="content">
+      <nav class="side-nav" aria-label="Main navigation">
+        <div class="nav-item">
+          <span class="nav-label">Home</span>
+          H
+        </div>
+        <div class="nav-item">
+          <span class="nav-label">Calendar</span>
+          C
+        </div>
+        <div class="nav-item">
+          <span class="nav-label">Watch</span>
+          W
+        </div>
+        <div class="nav-item">
+          <span class="nav-label">Growth</span>
+          G
+        </div>
+      </nav>
+
+      <section class="board" aria-label="Task board">
+        <div class="board-title">
+          <span>Waterfall</span>
+          <span>Daily</span>
+        </div>
+        <div class="columns">
+          <div class="column">Today</div>
+          <div class="column">Daily</div>
+        </div>
+      </section>
+    </section>
+
+    <div class="score">1/4</div>
+
+    <form class="add-task">
+      <input type="text" placeholder="Add task" aria-label="Add task">
+      <button type="submit" aria-label="Add task">+</button>
+    </form>
+  </main>
+</body>
+</html>
